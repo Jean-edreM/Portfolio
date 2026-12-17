@@ -1,324 +1,1244 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aubin HOAREAU - Portfolio BioQualité</title>
-    
-    <!-- Tailwind CSS -->
+    <title>Aubin Hoareau — Portfolio BTS BioQualité</title>
+
+    <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Configuration Tailwind -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        dark: '#0f172a', // slate-900
-                        primary: '#1e293b', // slate-800
-                        secondary: '#3b82f6', // blue-500
-                        accent: '#0ea5e9', // sky-500
-                        light: '#f1f5f9', // slate-100
-                    },
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        slatebg: '#f8fafc',
+                        sciblue: '#1d4ed8',
+                        sciaccent: '#2563eb',
+                        sciteal: '#0d9488',
                     }
                 }
             }
         }
     </script>
-    
-    <!-- Google Fonts -->
+
+    <!-- Google Fonts : Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome -->
+
+    <!-- FontAwesome 6 via CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
+    <!-- Supabase JS v2 via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        
-        /* Timeline specific styles */
-        .timeline-line {
-            position: absolute;
-            left: 1.25rem; /* 20px */
-            top: 1rem;
-            bottom: 0;
-            width: 4px;
-            background-color: #e2e8f0; /* slate-200 */
-            border-radius: 4px;
-            z-index: 0;
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
         }
-        
+
+        /* Frise chronologique verticale */
+        .timeline-track {
+            position: absolute;
+            top: 0.75rem;
+            bottom: 0.75rem;
+            left: 1.25rem;
+            width: 3px;
+            background: linear-gradient(to bottom, #cbd5e1, #93c5fd, #99f6e4, #cbd5e1);
+            border-radius: 9999px;
+        }
+
         @media (min-width: 768px) {
-            .timeline-line {
-                left: 2.25rem; /* 36px */
+            .timeline-track {
+                left: 50%;
+                transform: translateX(-50%);
             }
         }
 
-        .timeline-node {
-            position: absolute;
-            left: -1rem; /* Adjust based on padding */
-            z-index: 10;
+        /* Animation douce d'apparition */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .hover-card {
-            transition: all 0.3s ease;
+        .fade-in-up {
+            animation: fadeInUp 0.35s ease-out both;
         }
-        .hover-card:hover {
+
+        /* Transitions cartes */
+        .card-hover {
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .card-hover:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.10);
+            border-color: #93c5fd;
+        }
+
+        /* Troncature propre des résumés sur les cartes */
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Dégradé scientifique subtil en fond de hero */
+        .hero-pattern {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 88% 12%, rgba(37, 99, 235, 0.08) 0px, transparent 45%),
+                radial-gradient(at 12% 88%, rgba(13, 148, 136, 0.07) 0px, transparent 45%);
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen pb-12">
+<body class="bg-slatebg text-slate-900 antialiased min-h-screen flex flex-col">
 
-    <!-- Header Section -->
-    <header class="bg-dark text-white pt-16 pb-24 px-4 sm:px-8 shadow-xl relative overflow-hidden">
-        <!-- Décoration de fond -->
-        <div class="absolute top-0 right-0 -mt-10 -mr-10 opacity-10">
-            <i class="fa-solid fa-dna text-9xl"></i>
+    <!-- ================= BARRE DE NAVIGATION STICKY ================= -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="#accueil" onclick="navigateToHomeSection('accueil'); return false;" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-sm group-hover:bg-blue-600 transition">
+                    <i class="fa-solid fa-flask text-sm"></i>
+                </div>
+                <div class="leading-tight">
+                    <span class="block text-sm font-bold text-slate-900 tracking-tight">Aubin Hoareau</span>
+                    <span class="block text-[11px] font-medium text-slate-500">BTS BioQualité</span>
+                </div>
+            </a>
+
+            <!-- Liens Desktop -->
+            <div class="hidden md:flex items-center gap-1">
+                <a href="#accueil" onclick="navigateToHomeSection('accueil'); return false;" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition">Accueil</a>
+                <a href="#realisations" onclick="navigateToHomeSection('realisations'); return false;" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition">Réalisations</a>
+                <a href="#frise" onclick="navigateToHomeSection('frise'); return false;" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition">Frise chronologique</a>
+                <a href="#competences" onclick="navigateToHomeSection('competences'); return false;" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition">Compétences</a>
+            </div>
+
+            <!-- Bouton menu mobile -->
+            <button id="mobile-menu-btn" type="button" aria-label="Ouvrir le menu" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
         </div>
-        
-        <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-8 items-center md:items-start relative z-10">
-            
-            <!-- Avatar/Initials -->
-            <div class="w-32 h-32 shrink-0 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center border-4 border-slate-700 shadow-lg">
-                <span class="text-5xl font-extrabold text-white">AH</span>
-            </div>
-            
-            <!-- Info -->
-            <div class="flex-1 text-center md:text-left">
-                <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-2">Aubin HOAREAU</h1>
-                <h2 class="text-xl md:text-2xl text-accent font-medium mb-6 flex items-center justify-center md:justify-start gap-3">
-                    <i class="fa-solid fa-vial-virus"></i>
-                    Alternant BTS Production - Bioqualité
-                </h2>
-                
-                <div class="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-slate-300">
-                    <span class="flex items-center gap-2 bg-slate-800/50 px-3 py-1.5 rounded-full">
-                        <i class="fa-solid fa-envelope text-secondary"></i> Hbin@gmail.com
-                    </span>
-                    <span class="flex items-center gap-2 bg-slate-800/50 px-3 py-1.5 rounded-full">
-                        <i class="fa-solid fa-phone text-secondary"></i> 06 92 47 68 07
-                    </span>
-                    <span class="flex items-center gap-2 bg-slate-800/50 px-3 py-1.5 rounded-full">
-                        <i class="fa-solid fa-location-dot text-secondary"></i> 97486 Grande-ïle
-                    </span>
-                    <span class="flex items-center gap-2 bg-slate-800/50 px-3 py-1.5 rounded-full">
-                        <i class="fa-solid fa-car text-secondary"></i> Permis B
-                    </span>
-                </div>
-            </div>
+
+        <!-- Menu mobile déroulant -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+            <a href="#accueil" onclick="navigateToHomeSection('accueil'); closeMobileMenu(); return false;" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700">Accueil</a>
+            <a href="#realisations" onclick="navigateToHomeSection('realisations'); closeMobileMenu(); return false;" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700">Réalisations</a>
+            <a href="#frise" onclick="navigateToHomeSection('frise'); closeMobileMenu(); return false;" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700">Frise chronologique</a>
+            <a href="#competences" onclick="navigateToHomeSection('competences'); closeMobileMenu(); return false;" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700">Compétences</a>
         </div>
-    </header>
+    </nav>
 
-    <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-8 -mt-12 relative z-20">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- Colonne Gauche: TIMELINE -->
-            <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6 md:p-10">
-                <h3 class="text-2xl font-bold text-primary mb-8 flex items-center gap-3 border-b border-slate-100 pb-4">
-                    <i class="fa-solid fa-route text-secondary"></i> Parcours & Expériences
-                </h3>
-                
-                <!-- Timeline Container -->
-                <div class="relative pl-12 md:pl-20 py-4">
-                    <div class="timeline-line"></div>
-                    
-                    <!-- Item 1 : BTS / Alternance -->
-                    <div class="relative mb-12">
-                        <div class="absolute -left-12 md:-left-20 top-0 w-10 h-10 bg-secondary text-white rounded-full flex items-center justify-center shadow-md border-4 border-white z-10">
-                            <i class="fa-solid fa-briefcase"></i>
-                        </div>
-                        <div class="bg-light p-5 rounded-xl border border-slate-200 hover-card">
-                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2">
-                                <h4 class="text-lg font-bold text-primary">Alternant en Production Bioqualité</h4>
-                                <span class="bg-secondary/10 text-secondary text-xs font-bold px-2 py-1 rounded mt-2 sm:mt-0 whitespace-nowrap">Depuis 1 an</span>
+    <!-- ================= CONTENU PRINCIPAL ================= -->
+    <main class="flex-1">
+
+        <!-- ========================================================= -->
+        <!-- VUE 1 : PAGE D'ACCUEIL                                    -->
+        <!-- ========================================================= -->
+        <div id="home-view">
+
+            <!-- HERO SECTION -->
+            <section id="accueil" class="hero-pattern border-b border-slate-200">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 lg:p-10">
+                        <div class="flex flex-col lg:flex-row lg:items-center gap-8">
+                            
+                            <!-- Identité & Initiales -->
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 flex-1">
+                                <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-gradient-to-br from-blue-700 via-blue-600 to-teal-600 text-white flex flex-col items-center justify-center shadow-md ring-4 ring-blue-50">
+                                    <span class="text-2xl sm:text-3xl font-extrabold tracking-tight">AH</span>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                                            <i class="fa-solid fa-car text-[10px]"></i> Permis B
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                            <i class="fa-solid fa-flag text-[10px]"></i> Français
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-100">
+                                            <i class="fa-solid fa-location-dot text-[10px]"></i> La Réunion / Métropole
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Aubin Hoareau</h1>
+                                        <p class="text-lg sm:text-xl font-semibold text-blue-700 mt-1 flex items-center gap-2">
+                                            <i class="fa-solid fa-shield-halved text-teal-600"></i>
+                                            Alternant BTS Production - BioQualité
+                                        </p>
+                                    </div>
+
+                                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
+                                        Étudiant de 3ème année en Licence Science de la Vie à l'Université de la Réunion et alternant en 2ème année de BTS Production - BioQualité chez SUD MER.
+                                    </p>
+                                </div>
                             </div>
-                            <p class="text-sm font-semibold text-accent mb-3"><i class="fa-solid fa-building mr-1"></i> SUD MER</p>
-                            <p class="text-slate-600 text-sm">
-                                Travail en alternance dans le cadre de la deuxième année de formation en BTS production bioqualité.
-                            </p>
-                        </div>
-                    </div>
 
-                    <!-- Item 2 : Licence SV -->
-                    <div class="relative mb-12">
-                        <div class="absolute -left-12 md:-left-20 top-0 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-md border-4 border-white z-10">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 hover-card shadow-sm">
-                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2">
-                                <h4 class="text-lg font-bold text-primary">Licence Science de la Vie (3ème année)</h4>
-                                <span class="text-slate-400 text-xs font-bold px-2 py-1 mt-2 sm:mt-0 whitespace-nowrap">Formation actuelle</span>
+                            <!-- Bloc Coordonnées & Actions -->
+                            <div class="lg:w-80 shrink-0 flex flex-col gap-4 border-t lg:border-t-0 lg:border-l border-slate-200 pt-6 lg:pt-0 lg:pl-8">
+                                <ul class="space-y-2.5 text-sm text-slate-600">
+                                    <li>
+                                        <a href="mailto:Hbin@gmail.com" class="flex items-center gap-3 hover:text-blue-700 transition group">
+                                            <span class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-blue-50 text-slate-500 group-hover:text-blue-700 flex items-center justify-center shrink-0 transition">
+                                                <i class="fa-solid fa-envelope text-xs"></i>
+                                            </span>
+                                            <span class="font-medium truncate">Hbin@gmail.com</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="tel:0692476807" class="flex items-center gap-3 hover:text-blue-700 transition group">
+                                            <span class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-blue-50 text-slate-500 group-hover:text-blue-700 flex items-center justify-center shrink-0 transition">
+                                                <i class="fa-solid fa-phone text-xs"></i>
+                                            </span>
+                                            <span class="font-medium">0692476807</span>
+                                        </a>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                                            <i class="fa-solid fa-map-pin text-xs"></i>
+                                        </span>
+                                        <span class="leading-snug">789 Rue de Marion de Labais,<br>97486 Grande-Île</span>
+                                    </li>
+                                </ul>
+
+                                <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
+                                    <a href="#realisations" onclick="navigateToHomeSection('realisations'); return false;" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">
+                                        <i class="fa-solid fa-diagram-project text-xs"></i>
+                                        Voir les réalisations
+                                    </a>
+                                    <a href="#frise" onclick="navigateToHomeSection('frise'); return false;" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-semibold transition">
+                                        <i class="fa-solid fa-route text-xs text-teal-600"></i>
+                                        Voir la frise chronologique
+                                    </a>
+                                </div>
                             </div>
-                            <p class="text-sm font-medium text-slate-500 mb-3"><i class="fa-solid fa-school mr-1"></i> Université de la Réunion, Saint-Denis</p>
-                        </div>
-                    </div>
-
-                    <!-- Item 3 : Cabinet Vétérinaire -->
-                    <div class="relative mb-12">
-                        <div class="absolute -left-12 md:-left-20 top-0 w-10 h-10 bg-slate-400 text-white rounded-full flex items-center justify-center shadow-md border-4 border-white z-10">
-                            <i class="fa-solid fa-paw"></i>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 hover-card shadow-sm">
-                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2">
-                                <h4 class="text-lg font-bold text-primary">Aide à l'organisation et entretien</h4>
-                                <span class="text-slate-400 text-xs font-bold px-2 py-1 mt-2 sm:mt-0 whitespace-nowrap">2018 - Aujourd'hui</span>
-                            </div>
-                            <p class="text-sm font-medium text-slate-500 mb-3"><i class="fa-solid fa-house-medical mr-1"></i> Cabinet vétérinaire du vieux Moulin, Petite-île</p>
-                            <p class="text-slate-600 text-sm">
-                                Interventions régulières en période de vacances scolaires (2018 à 2019, 2019 à 2020, 2020 à 2021, et de 2021 à ce jour).
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Item 4 : Licence ST -->
-                    <div class="relative mb-12">
-                        <div class="absolute -left-12 md:-left-20 top-0 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-md border-4 border-white z-10">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 hover-card shadow-sm">
-                            <h4 class="text-lg font-bold text-primary">Licence Science de la Terre (2ème année)</h4>
-                            <p class="text-sm font-medium text-slate-500 mt-2"><i class="fa-solid fa-school mr-1"></i> Université de la Réunion, Saint-Denis</p>
-                        </div>
-                    </div>
-
-                    <!-- Item 5 : Stage Armeflhor -->
-                    <div class="relative mb-12">
-                        <div class="absolute -left-12 md:-left-20 top-0 w-10 h-10 bg-teal-500 text-white rounded-full flex items-center justify-center shadow-md border-4 border-white z-10">
-                            <i class="fa-solid fa-seedling"></i>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 hover-card shadow-sm border-l-4 border-l-teal-500">
-                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2">
-                                <h4 class="text-lg font-bold text-primary">Stage ouvrier (Exploitations expérimentales)</h4>
-                                <span class="bg-teal-50 text-teal-600 text-xs font-bold px-2 py-1 rounded mt-2 sm:mt-0 whitespace-nowrap">Stage</span>
-                            </div>
-                            <p class="text-sm font-medium text-slate-500 mb-3"><i class="fa-solid fa-flask-vial mr-1"></i> Armeflhor, Saint-Pierre</p>
-                        </div>
-                    </div>
-
-                    <!-- Item 6 : BAC -->
-                    <div class="relative">
-                        <div class="absolute -left-12 md:-left-20 top-0 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center shadow-md border-4 border-white z-10">
-                            <i class="fa-solid fa-award"></i>
-                        </div>
-                        <div class="bg-white p-5 rounded-xl border border-slate-200 hover-card shadow-sm">
-                            <h4 class="text-lg font-bold text-primary">Baccalauréat Scientifique</h4>
-                            <p class="text-sm font-medium text-slate-500 mt-2"><i class="fa-solid fa-school mr-1"></i> Lycée Pierre Poivre, Saint-Joseph</p>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Colonne Droite: SIDEBAR -->
-            <div class="flex flex-col gap-6">
-                
-                <!-- Profil -->
-                <div class="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-secondary">
-                    <h3 class="text-xl font-bold text-primary mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-user text-secondary"></i> Profil
-                    </h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Étudiant passionné par les sciences de la vie. Fort de plusieurs expériences en laboratoire et d'un esprit d'analyse, je suis particulièrement sensible aux réglementations environnementales et aux démarches qualité.
-                    </p>
-                </div>
-
-                <!-- Compétences Techniques -->
-                <div class="bg-white rounded-2xl shadow-lg p-6">
-                    <h3 class="text-xl font-bold text-primary mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
-                        <i class="fa-solid fa-microscope text-secondary"></i> Compétences Labo
-                    </h3>
-                    <ul class="space-y-3 text-sm text-slate-600">
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Méthodes de prélèvements, d’analyses biologiques et écologiques</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Techniques de microbiologie (culture, ensemencement, microscope)</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Protocoles expérimentaux et démarches scientifiques</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Physico-chimie de l’environnement</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Qualité & Transverses -->
-                <div class="bg-white rounded-2xl shadow-lg p-6">
-                    <h3 class="text-xl font-bold text-primary mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
-                        <i class="fa-solid fa-shield-halved text-secondary"></i> Qualité & Gestion
-                    </h3>
-                    <ul class="space-y-3 text-sm text-slate-600">
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Sécurité, hygiène et traçabilité en laboratoire</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Création de documents qualité (Document unique, gestion de maintenance)</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Suivis de production et d’équipe, relation client</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fa-solid fa-check text-green-500 mt-0.5"></i> 
-                            <span>Maîtrise outils informatiques et Intelligence Artificielle</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Qualités -->
-                <div class="bg-white rounded-2xl shadow-lg p-6">
-                    <h3 class="text-xl font-bold text-primary mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
-                        <i class="fa-solid fa-star text-secondary"></i> Qualités
-                    </h3>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-medium">Organisé</span>
-                        <span class="bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-medium">Esprit d’équipe</span>
-                        <span class="bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-medium">Investi</span>
-                        <span class="bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-medium">Patient</span>
-                    </div>
-                </div>
-
-                <!-- Informations additionnelles -->
-                <div class="bg-primary text-white rounded-2xl shadow-lg p-6">
-                    <div class="mb-6">
-                        <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-earth-europe text-accent"></i> Langues
-                        </h3>
-                        <div class="flex flex-col gap-2 text-sm text-slate-300">
-                            <div class="flex justify-between items-center bg-slate-700/50 p-2 rounded">
-                                <span>Français</span> <span class="text-accent font-semibold">Courant</span>
-                            </div>
-                            <div class="flex justify-between items-center bg-slate-700/50 p-2 rounded">
-                                <span>Anglais</span> <span>Perfectible</span>
-                            </div>
-                        </div>
-                    </div>
-                    
+            <!-- SECTION CARTES DES RÉALISATIONS -->
+            <section id="realisations" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                     <div>
-                        <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-heart text-accent"></i> Centres d'intérêt
-                        </h3>
-                        <div class="flex gap-4 text-slate-300 text-sm">
-                            <span class="flex flex-col items-center gap-1"><i class="fa-solid fa-cat text-xl"></i> Animaux</span>
-                            <span class="flex flex-col items-center gap-1"><i class="fa-solid fa-book-open text-xl"></i> Littérature</span>
-                            <span class="flex flex-col items-center gap-1"><i class="fa-solid fa-film text-xl"></i> Cinéma</span>
-                        </div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-database"></i> Portfolio dynamique Supabase
+                        </p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Réalisations & Parcours</h2>
                     </div>
+
+                    <!-- Conteneur des filtres générés dynamiquement depuis Supabase -->
+                    <div id="category-filters" class="flex flex-wrap gap-2"></div>
                 </div>
 
-            </div>
+                <!-- État Chargement / Erreur / Vide / Grille -->
+                <div id="cards-container"></div>
+            </section>
+
+            <!-- SECTION FRISE CHRONOLOGIQUE VERTICALE -->
+            <section id="frise" class="bg-white border-y border-slate-200 py-14">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-12">
+                        <p class="text-xs font-bold uppercase tracking-wider text-teal-600 mb-1 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-timeline"></i> Parcours chronologique
+                        </p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Frise Chronologique</h2>
+                        <p class="text-slate-600 text-sm sm:text-base mt-2">
+                            Retracez mes expériences en entreprise, stages, formations et projets qualité dans l'ordre défini dans la base Supabase.
+                        </p>
+                    </div>
+
+                    <!-- Conteneur de la timeline généré dynamiquement depuis Supabase -->
+                    <div id="timeline-container"></div>
+                </div>
+            </section>
+
+            <!-- SECTION COMPÉTENCES, QUALITÉS, LANGUES & CENTRES D'INTÉRÊT -->
+            <section id="competences" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                <div class="mb-8">
+                    <p class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-microscope"></i> Savoir-faire & Savoir-être
+                    </p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Compétences & Profil</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Colonne Principale (2/3) : Compétences -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            
+                            <!-- Bloc 1 : Laboratoire & Sciences -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4">
+                                    <i class="fa-solid fa-vial text-lg"></i>
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900 mb-3">Laboratoire & Sciences</h3>
+                                <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-teal-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Connaissance des méthodes de prélèvements, d’analyses biologiques et écologiques</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-teal-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Maîtrise des techniques de microbiologie de base (culture, ensemencement, observation au microscope…)</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-teal-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Bonne compréhension des protocoles expérimentaux et des démarches scientifiques</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-teal-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Compétences de base en physico-chimie de l’environnement</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Bloc 2 : Qualité, Hygiène & Réglementation -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-4">
+                                    <i class="fa-solid fa-shield-halved text-lg"></i>
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900 mb-3">Qualité, Hygiène & Sécurité</h3>
+                                <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-teal-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Maîtrise des règles de sécurité, hygiène et traçabilité en laboratoire</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-teal-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Sensibilisation aux réglementations environnementales et à la qualité (normes, procédures)</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-teal-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Création de documents qualité (Document Unique / DUERP, document de gestion des maintenances)</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Bloc 3 : Production, Outils & Relationnel -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sm:col-span-2">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-4">
+                                    <i class="fa-solid fa-clipboard-check text-lg"></i>
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900 mb-3">Production, Outils numériques & Relationnel</h3>
+                                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-600 leading-relaxed">
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-blue-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Compétence en suivi de production et suivi d’équipe</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-circle-check text-blue-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Bonne utilisation de matériels et logiciels informatiques et de l’intelligence artificielle</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5 sm:col-span-2">
+                                        <i class="fa-solid fa-circle-check text-blue-600 mt-1 text-xs shrink-0"></i>
+                                        <span>Communication et relation client</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Colonne Secondaire (1/3) : Qualités, Langues & Centres d'intérêt -->
+                    <div class="space-y-6">
+                        
+                        <!-- Qualités -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-star text-blue-600"></i> Qualités
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium">Organisé</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium">Esprit d’équipe</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium">Investi</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-sm font-medium">Patient</span>
+                            </div>
+                        </div>
+
+                        <!-- Langues -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-language text-teal-600"></i> Langues
+                            </h3>
+                            <div class="space-y-2.5 text-sm">
+                                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                                    <span class="font-medium text-slate-800">Français</span>
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-100">Courant</span>
+                                </div>
+                                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                                    <span class="font-medium text-slate-800">Anglais</span>
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Rapidement perfectible</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Centres d'intérêt -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-heart text-slate-500"></i> Centres d'intérêt
+                            </h3>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                    <i class="fa-solid fa-paw text-blue-600 text-lg mb-1.5 block"></i>
+                                    <span class="text-xs font-medium text-slate-700">Animaux</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                    <i class="fa-solid fa-book-open text-teal-600 text-lg mb-1.5 block"></i>
+                                    <span class="text-xs font-medium text-slate-700">Littérature</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                    <i class="fa-solid fa-film text-indigo-600 text-lg mb-1.5 block"></i>
+                                    <span class="text-xs font-medium text-slate-700">Cinéma</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
         </div>
+
+        <!-- ========================================================= -->
+        <!-- VUE 2 : PAGE INDÉPENDANTE PAR PROJET (#projet/<id>)       -->
+        <!-- ========================================================= -->
+        <div id="project-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <!-- Injecté dynamiquement selon l'URL #projet/<id> -->
+        </div>
+
     </main>
 
+    <!-- ================= PIED DE PAGE ================= -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p class="font-medium text-slate-600">© 2026 Aubin Hoareau — Portfolio BTS Production - BioQualité</p>
+            <div id="sync-status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span>Connexion à Supabase…</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= LOGIQUE JAVASCRIPT / SUPABASE ================= -->
+    <script>
+        // -----------------------------------------------------------
+        // 1. CONFIGURATION SUPABASE (AUCUN TABLEAU DE PROJETS EN DUR)
+        // -----------------------------------------------------------
+        const SUPABASE_URL = 'https://mvpwxpssxhsvugtwiitv.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_Oc7pslOcT8MQXx4pc9CUeA_UAbchvIV';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // État applicatif alimenté exclusivement par la réponse Supabase
+        let loadedProjects = [];
+        let activeCategory = 'all';
+        let fetchState = 'loading'; // 'loading' | 'success' | 'error'
+        let lastErrorMessage = '';
+        let lastErrorCode = '';
+        let lastErrorHint = '';
+        // 2. CONFIGURATION VISUELLE DES CATÉGORIES
+        // -----------------------------------------------------------
+        const CATEGORY_META = {
+            projet: {
+                label: 'Projet / Réalisation',
+                shortLabel: 'Projet',
+                icon: 'fa-flask',
+                badgeClass: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                nodeClass: 'bg-cyan-600 text-white',
+                fallbackGradient: 'from-cyan-700 via-blue-700 to-slate-800',
+                activeFilterClass: 'bg-cyan-700 text-white border-cyan-700 shadow-sm'
+            },
+            experience: {
+                label: 'Expérience',
+                shortLabel: 'Expérience',
+                icon: 'fa-briefcase',
+                badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+                nodeClass: 'bg-blue-700 text-white',
+                fallbackGradient: 'from-blue-800 via-blue-600 to-slate-800',
+                activeFilterClass: 'bg-blue-700 text-white border-blue-700 shadow-sm'
+            },
+            stage: {
+                label: 'Stage',
+                shortLabel: 'Stage',
+                icon: 'fa-seedling',
+                badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+                nodeClass: 'bg-teal-600 text-white',
+                fallbackGradient: 'from-teal-700 via-emerald-700 to-slate-800',
+                activeFilterClass: 'bg-teal-600 text-white border-teal-600 shadow-sm'
+            },
+            diplome: {
+                label: 'Diplôme',
+                shortLabel: 'Diplôme',
+                icon: 'fa-graduation-cap',
+                badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                nodeClass: 'bg-indigo-600 text-white',
+                fallbackGradient: 'from-indigo-800 via-slate-700 to-blue-900',
+                activeFilterClass: 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            }
+        };
+
+        function normalizeCategory(cat) {
+            const raw = (cat || 'projet').toString().trim().toLowerCase();
+            return CATEGORY_META[raw] ? raw : raw;
+        }
+
+        function getCategoryMeta(cat) {
+            const key = normalizeCategory(cat);
+            if (CATEGORY_META[key]) return CATEGORY_META[key];
+            const formatted = key.charAt(0).toUpperCase() + key.slice(1);
+            return {
+                label: formatted,
+                shortLabel: formatted,
+                icon: 'fa-diagram-project',
+                badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+                nodeClass: 'bg-slate-700 text-white',
+                fallbackGradient: 'from-slate-700 via-slate-800 to-blue-900',
+                activeFilterClass: 'bg-slate-800 text-white border-slate-800 shadow-sm'
+            };
+        }
+
+        // -----------------------------------------------------------
+        // 3. SÉCURITÉ : ÉCHAPPEMENT HTML ANTI-XSS
+        // -----------------------------------------------------------
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatMultiline(value) {
+            return escapeHtml(value).replace(/\r?\n/g, '<br>');
+        }
+
+        // -----------------------------------------------------------
+        // 4. GESTION DES IMAGES DU DOSSIER img/ AVEC FALLBACK ÉLÉGANT
+        // -----------------------------------------------------------
+        function renderFallbackInner(cat, imagePath, sizeClass = 'text-4xl', showPath = true) {
+            const meta = getCategoryMeta(cat);
+            const pathHint = (showPath && imagePath)
+                ? `<span class="mt-2 text-[11px] font-mono text-white/60 bg-black/20 px-2 py-0.5 rounded max-w-[90%] truncate">${escapeHtml(imagePath)}</span>`
+                : '';
+            return `
+                <div class="w-full h-full bg-gradient-to-br ${meta.fallbackGradient} flex flex-col items-center justify-center p-4 text-white/90 select-none">
+                    <i class="fa-solid ${meta.icon} ${sizeClass} drop-shadow-sm"></i>
+                    ${pathHint}
+                </div>
+            `;
+        }
+
+        function handleImgError(imgEl) {
+            const cat = imgEl.getAttribute('data-cat') || 'projet';
+            const path = imgEl.getAttribute('data-path') || '';
+            const size = imgEl.getAttribute('data-size') || 'text-4xl';
+            const showPath = imgEl.getAttribute('data-show-path') !== 'false';
+            const wrapper = imgEl.parentElement;
+            if (wrapper) {
+                wrapper.innerHTML = renderFallbackInner(cat, path, size, showPath);
+            }
+        }
+
+        function buildMediaBox(project, heightClass, iconSize = 'text-4xl', showPath = true) {
+            const cat = normalizeCategory(project.categorie);
+            const rawPath = (project.image || '').toString().trim();
+            if (!rawPath) {
+                return `<div class="${heightClass} w-full overflow-hidden">${renderFallbackInner(cat, '', iconSize, false)}</div>`;
+            }
+            return `
+                <div class="${heightClass} w-full overflow-hidden bg-slate-100">
+                    <img
+                        src="${escapeHtml(rawPath)}"
+                        alt="${escapeHtml(project.titre || 'Illustration')}"
+                        class="w-full h-full object-cover transition duration-300 group-hover:scale-105"
+                        loading="lazy"
+                        data-cat="${escapeHtml(cat)}"
+                        data-path="${escapeHtml(rawPath)}"
+                        data-size="${escapeHtml(iconSize)}"
+                        data-show-path="${showPath ? 'true' : 'false'}"
+                        onerror="handleImgError(this)"
+                    >
+                </div>
+            `;
+        }
+
+        // -----------------------------------------------------------
+        // 5. CHARGEMENT DES DONNÉES DEPUIS SUPABASE
+        // -----------------------------------------------------------
+        async function fetchProjectsFromSupabase() {
+            fetchState = 'loading';
+            lastErrorMessage = '';
+            lastErrorCode = '';
+            lastErrorHint = '';
+            updateSyncStatus('loading');
+            renderCurrentRoute();
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('projets')
+                    .select('*')
+                    .eq('publie', true)
+                    .order('ordre', { ascending: true });
+
+                if (error) throw error;
+
+                loadedProjects = Array.isArray(data) ? data : [];
+                fetchState = 'success';
+                updateSyncStatus('success');
+            } catch (err) {
+                console.error('Erreur Supabase :', err);
+                loadedProjects = [];
+                fetchState = 'error';
+                lastErrorCode = err && err.code ? String(err.code) : '';
+                lastErrorHint = err && err.hint ? String(err.hint) : '';
+                lastErrorMessage = err && err.message ? err.message : 'Impossible de contacter la base de données Supabase.';
+                updateSyncStatus('error');
+            }
+
+            renderCurrentRoute();
+        }
+
+        function updateSyncStatus(state) {
+            const el = document.getElementById('sync-status');
+            if (!el) return;
+
+            if (state === 'loading') {
+                el.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>Synchronisation Supabase…</span>
+                `;
+            } else if (state === 'success') {
+                const count = loadedProjects.length;
+                const plural = count > 1 ? 's' : '';
+                el.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Données synchronisées via Supabase • ${count} réalisation${plural} publiée${plural}</span>
+                `;
+            } else {
+                el.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span>Erreur de synchronisation Supabase</span>
+                `;
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 6. RENDU DES ÉTATS (CHARGEMENT / VIDE / ERREUR)
+        // -----------------------------------------------------------
+        function renderLoadingSkeletons() {
+            const skeletonCard = `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse">
+                    <div class="aspect-video bg-slate-200"></div>
+                    <div class="p-5 space-y-3">
+                        <div class="flex justify-between">
+                            <div class="h-5 w-20 bg-slate-200 rounded-full"></div>
+                            <div class="h-4 w-24 bg-slate-200 rounded"></div>
+                        </div>
+                        <div class="h-5 w-3/4 bg-slate-200 rounded"></div>
+                        <div class="h-4 w-full bg-slate-100 rounded"></div>
+                        <div class="h-4 w-2/3 bg-slate-100 rounded"></div>
+                        <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
+                            <div class="h-4 w-24 bg-slate-200 rounded"></div>
+                            <div class="h-4 w-20 bg-blue-100 rounded"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${skeletonCard.repeat(3)}</div>`;
+        }
+
+        function renderErrorState() {
+            const isPermissionError = lastErrorCode === '42501';
+            const suggestedSql = 'GRANT SELECT ON TABLE public.projets TO anon, authenticated;';
+            const permissionHelpBlock = isPermissionError ? `
+                <div class="text-left bg-white border border-rose-200 rounded-xl p-4 mb-5 text-xs text-slate-700 space-y-2">
+                    <p class="font-semibold text-slate-900">
+                        <i class="fa-solid fa-key text-rose-500 mr-1.5"></i>
+                        Action requise dans Supabase (SQL Editor) :
+                    </p>
+                    <p class="leading-relaxed">
+                        La table <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">public.projets</code> refuse la lecture au rôle public <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">anon</code>. Exécute ce correctif dans <strong>Supabase &gt; SQL Editor</strong> (en gardant RLS activé) puis clique sur <strong>Réessayer</strong> :
+                    </p>
+                    <pre class="bg-slate-900 text-emerald-300 font-mono text-[11px] p-3 rounded-lg overflow-x-auto select-all">${escapeHtml(suggestedSql)}</pre>
+                    ${lastErrorHint ? `<p class="text-[11px] text-slate-500">Détail Supabase : ${escapeHtml(lastErrorHint)}</p>` : ''}
+                </div>
+            ` : '';
+
+            return `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-8 text-center max-w-xl mx-auto">
+                    <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">
+                        ${isPermissionError ? 'Accès en lecture non autorisé sur Supabase' : 'Impossible de charger les réalisations'}
+                    </h3>
+                    <p class="text-sm text-slate-600 mb-4">
+                        ${lastErrorCode ? `<span class="font-mono text-xs bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded mr-1.5">${escapeHtml(lastErrorCode)}</span>` : ''}${escapeHtml(lastErrorMessage)}
+                    </p>
+                    ${permissionHelpBlock}
+                    <button type="button" onclick="fetchProjectsFromSupabase()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">
+                        <i class="fa-solid fa-rotate-right text-xs"></i>
+                        Réessayer
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderEmptyState() {
+            return `
+                <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center max-w-xl mx-auto">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-folder-open text-xl"></i>
+                    </div>
+                    <p class="text-base font-semibold text-slate-700">Aucune réalisation publiée pour le moment.</p>
+                </div>
+            `;
+        }
+
+        // -----------------------------------------------------------
+        // 7. RENDU DE LA VUE D'ACCUEIL (FILTRES, CARTES, FRISE)
+        // -----------------------------------------------------------
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            if (!container) return;
+
+            if (fetchState !== 'success' || loadedProjects.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const categoriesPresent = [];
+            loadedProjects.forEach(p => {
+                const key = normalizeCategory(p.categorie);
+                if (!categoriesPresent.includes(key)) categoriesPresent.push(key);
+            });
+
+            if (activeCategory !== 'all' && !categoriesPresent.includes(activeCategory)) {
+                activeCategory = 'all';
+            }
+
+            const allActive = activeCategory === 'all';
+            let html = `
+                <button type="button" onclick="setActiveCategory('all')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${allActive ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300 hover:text-blue-700'}">
+                    <i class="fa-solid fa-layer-group text-[11px]"></i>
+                    Tout (${loadedProjects.length})
+                </button>
+            `;
+
+            categoriesPresent.forEach(catKey => {
+                const meta = getCategoryMeta(catKey);
+                const count = loadedProjects.filter(p => normalizeCategory(p.categorie) === catKey).length;
+                const isActive = activeCategory === catKey;
+                html += `
+                    <button type="button" onclick="setActiveCategory('${escapeHtml(catKey)}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${isActive ? meta.activeFilterClass : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300 hover:text-blue-700'}">
+                        <i class="fa-solid ${meta.icon} text-[11px]"></i>
+                        ${escapeHtml(meta.label)} (${count})
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function setActiveCategory(catKey) {
+            activeCategory = catKey;
+            renderCategoryFilters();
+            renderCardsSection();
+        }
+
+        function renderCardsSection() {
+            const container = document.getElementById('cards-container');
+            if (!container) return;
+
+            if (fetchState === 'loading') {
+                container.innerHTML = renderLoadingSkeletons();
+                return;
+            }
+            if (fetchState === 'error') {
+                container.innerHTML = renderErrorState();
+                return;
+            }
+            if (loadedProjects.length === 0) {
+                container.innerHTML = renderEmptyState();
+                return;
+            }
+
+            const filtered = activeCategory === 'all'
+                ? loadedProjects
+                : loadedProjects.filter(p => normalizeCategory(p.categorie) === activeCategory);
+
+            if (filtered.length === 0) {
+                container.innerHTML = renderEmptyState();
+                return;
+            }
+
+            const cardsHtml = filtered.map((project, index) => {
+                const cat = normalizeCategory(project.categorie);
+                const meta = getCategoryMeta(cat);
+                const projectUrl = `#projet/${encodeURIComponent(project.id)}`;
+
+                return `
+                    <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col card-hover fade-in-up" style="animation-delay: ${Math.min(index * 40, 240)}ms">
+                        <a href="${projectUrl}" class="block relative">
+                            ${buildMediaBox(project, 'aspect-video', 'text-4xl', true)}
+                            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm backdrop-blur-sm bg-white/95 ${meta.badgeClass}">
+                                <i class="fa-solid ${meta.icon} text-[10px]"></i>
+                                ${escapeHtml(meta.shortLabel)}
+                            </span>
+                        </a>
+
+                        <div class="p-5 flex flex-col flex-1">
+                            ${project.dates ? `
+                                <p class="text-xs font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
+                                    <i class="fa-regular fa-calendar text-blue-600"></i>
+                                    ${escapeHtml(project.dates)}
+                                </p>
+                            ` : ''}
+
+                            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-2 group-hover:text-blue-700 transition">
+                                <a href="${projectUrl}">${escapeHtml(project.titre)}</a>
+                            </h3>
+
+                            ${project.resume ? `
+                                <p class="text-sm text-slate-600 leading-relaxed line-clamp-3 mb-4">
+                                    ${escapeHtml(project.resume)}
+                                </p>
+                            ` : '<div class="mb-4"></div>'}
+
+                            <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <span class="text-xs font-medium text-slate-500 truncate flex items-center gap-1.5">
+                                    ${project.role ? `<i class="fa-solid fa-user-tag text-slate-400"></i> ${escapeHtml(project.role)}` : ''}
+                                </span>
+                                <a href="${projectUrl}" class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900 shrink-0 transition">
+                                    Ouvrir la fiche
+                                    <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cardsHtml}</div>`;
+        }
+
+        function renderTimelineSection() {
+            const container = document.getElementById('timeline-container');
+            if (!container) return;
+
+            if (fetchState === 'loading') {
+                container.innerHTML = `
+                    <div class="space-y-6 max-w-3xl mx-auto animate-pulse">
+                        <div class="h-28 bg-slate-100 rounded-2xl border border-slate-200"></div>
+                        <div class="h-28 bg-slate-100 rounded-2xl border border-slate-200"></div>
+                    </div>
+                `;
+                return;
+            }
+            if (fetchState === 'error') {
+                container.innerHTML = renderErrorState();
+                return;
+            }
+            if (loadedProjects.length === 0) {
+                container.innerHTML = renderEmptyState();
+                return;
+            }
+
+            const itemsHtml = loadedProjects.map((project, index) => {
+                const cat = normalizeCategory(project.categorie);
+                const meta = getCategoryMeta(cat);
+                const isLeft = index % 2 === 0;
+                const projectUrl = `#projet/${encodeURIComponent(project.id)}`;
+
+                return `
+                    <div class="relative flex flex-col md:flex-row md:items-center mb-10 last:mb-0 fade-in-up" style="animation-delay: ${Math.min(index * 45, 280)}ms">
+                        
+                        <!-- Nœud central / gauche sur la ligne -->
+                        <div class="absolute left-5 md:left-1/2 top-5 md:top-1/2 -translate-x-1/2 md:-translate-y-1/2 w-10 h-10 rounded-full ${meta.nodeClass} border-4 border-white shadow-md flex items-center justify-center z-10">
+                            <i class="fa-solid ${meta.icon} text-sm"></i>
+                        </div>
+
+                        <!-- Carte (alternance gauche/droite sur md+) -->
+                        <div class="w-full pl-14 md:pl-0 md:w-1/2 ${isLeft ? 'md:pr-10' : 'md:ml-auto md:pl-10'}">
+                            <a href="${projectUrl}" class="group block bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 p-5 card-hover">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClass}">
+                                        <i class="fa-solid ${meta.icon} text-[10px]"></i>
+                                        ${escapeHtml(meta.shortLabel)}
+                                    </span>
+                                    ${project.dates ? `
+                                        <span class="text-xs font-semibold text-slate-500">
+                                            ${escapeHtml(project.dates)}
+                                        </span>
+                                    ` : ''}
+                                </div>
+
+                                <div class="flex gap-4 items-start">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-700 transition mb-1.5">
+                                            ${escapeHtml(project.titre)}
+                                        </h3>
+                                        ${project.resume ? `
+                                            <p class="text-sm text-slate-600 leading-relaxed mb-3 line-clamp-3">
+                                                ${escapeHtml(project.resume)}
+                                            </p>
+                                        ` : ''}
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <span class="font-medium text-slate-500 truncate">${escapeHtml(project.role || '')}</span>
+                                            <span class="font-bold text-blue-700 shrink-0 inline-flex items-center gap-1">
+                                                Détails <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Miniature -->
+                                    <div class="hidden sm:block w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-200">
+                                        ${buildMediaBox(project, 'w-full h-full', 'text-xl', false)}
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="relative py-2">
+                    <div class="timeline-track"></div>
+                    ${itemsHtml}
+                </div>
+            `;
+        }
+
+        // -----------------------------------------------------------
+        // 8. RENDU DE LA PAGE INDÉPENDANTE D'UN PROJET (#projet/<id>)
+        // -----------------------------------------------------------
+        function renderProjectPage(rawId) {
+            const container = document.getElementById('project-view');
+            if (!container) return;
+
+            if (fetchState === 'loading') {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 animate-pulse space-y-6">
+                        <div class="h-6 w-40 bg-slate-200 rounded"></div>
+                        <div class="h-64 w-full bg-slate-200 rounded-xl"></div>
+                        <div class="h-8 w-2/3 bg-slate-200 rounded"></div>
+                        <div class="h-4 w-full bg-slate-100 rounded"></div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (fetchState === 'error') {
+                container.innerHTML = renderErrorState();
+                return;
+            }
+
+            const targetIndex = loadedProjects.findIndex(p => String(p.id) === String(rawId));
+
+            if (targetIndex === -1) {
+                document.title = 'Réalisation introuvable — Aubin Hoareau';
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center max-w-xl mx-auto my-8">
+                        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-magnifying-glass text-2xl"></i>
+                        </div>
+                        <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Réalisation introuvable ou non publiée</h1>
+                        <p class="text-sm text-slate-600 mb-6">
+                            Ce contenu n'existe plus ou n'est pas marqué comme publié dans la base de données Supabase.
+                        </p>
+                        <button type="button" onclick="navigateToHomeSection('accueil')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">
+                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                            Retour au portfolio
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const project = loadedProjects[targetIndex];
+            const prevProject = targetIndex > 0 ? loadedProjects[targetIndex - 1] : null;
+            const nextProject = targetIndex < loadedProjects.length - 1 ? loadedProjects[targetIndex + 1] : null;
+            const cat = normalizeCategory(project.categorie);
+            const meta = getCategoryMeta(cat);
+
+            document.title = `${project.titre || 'Réalisation'} — Portfolio Aubin Hoareau`;
+
+            // Construction dynamique des blocs détaillés (uniquement si non vides)
+            const detailBlocks = [];
+
+            if (project.contexte && String(project.contexte).trim()) {
+                detailBlocks.push(`
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-building text-sm"></i>
+                            </span>
+                            Contexte
+                        </h2>
+                        <p class="text-sm text-slate-600 leading-relaxed">${formatMultiline(project.contexte)}</p>
+                    </div>
+                `);
+            }
+
+            if (project.missions && String(project.missions).trim()) {
+                detailBlocks.push(`
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-list-check text-sm"></i>
+                            </span>
+                            Missions réalisées
+                        </h2>
+                        <p class="text-sm text-slate-600 leading-relaxed">${formatMultiline(project.missions)}</p>
+                    </div>
+                `);
+            }
+
+            if (project.materiel && String(project.materiel).trim()) {
+                detailBlocks.push(`
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-microscope text-sm"></i>
+                            </span>
+                            Matériel, logiciels & outils
+                        </h2>
+                        <p class="text-sm text-slate-600 leading-relaxed">${formatMultiline(project.materiel)}</p>
+                    </div>
+                `);
+            }
+
+            if (project.resultat && String(project.resultat).trim()) {
+                detailBlocks.push(`
+                    <div class="bg-gradient-to-br from-teal-50 to-blue-50 rounded-2xl border border-teal-200 p-6 shadow-sm sm:col-span-2">
+                        <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-award text-sm"></i>
+                            </span>
+                            Résultat / Apport
+                        </h2>
+                        <p class="text-sm text-slate-700 leading-relaxed font-medium">${formatMultiline(project.resultat)}</p>
+                    </div>
+                `);
+            }
+
+            container.innerHTML = `
+                <div class="fade-in-up space-y-6">
+                    
+                    <!-- Fil d'Ariane / Barre supérieure -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <a href="#accueil" onclick="navigateToHomeSection('accueil'); return false;" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-blue-700 text-sm font-semibold shadow-sm transition">
+                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                            Retour à l'accueil
+                        </a>
+
+                        <button type="button" id="copy-link-btn" onclick="copyCurrentProjectLink()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-300 text-slate-700 hover:text-teal-700 text-sm font-semibold shadow-sm transition">
+                            <i class="fa-solid fa-link text-xs"></i>
+                            <span>Copier le lien du projet</span>
+                        </button>
+                    </div>
+
+                    <!-- Hero du projet -->
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="relative">
+                            ${buildMediaBox(project, 'h-64 sm:h-80 md:h-96', 'text-6xl', true)}
+                        </div>
+
+                        <div class="p-6 sm:p-8 lg:p-10">
+                            <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
+                                    <i class="fa-solid ${meta.icon} text-[11px]"></i>
+                                    ${escapeHtml(meta.label)}
+                                </span>
+                                ${project.dates ? `
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                        <i class="fa-regular fa-calendar text-[11px]"></i>
+                                        ${escapeHtml(project.dates)}
+                                    </span>
+                                ` : ''}
+                                ${project.role ? `
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                                        <i class="fa-solid fa-user-tag text-[11px]"></i>
+                                        ${escapeHtml(project.role)}
+                                    </span>
+                                ` : ''}
+                            </div>
+
+                            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+                                ${escapeHtml(project.titre)}
+                            </h1>
+
+                            ${project.resume ? `
+                                <p class="text-base sm:text-lg text-slate-600 leading-relaxed bg-slate-50 border-l-4 border-blue-600 p-4 rounded-r-xl">
+                                    ${escapeHtml(project.resume)}
+                                </p>
+                            ` : ''}
+                        </div>
+                    </article>
+
+                    <!-- Grille des fiches détaillées -->
+                    ${detailBlocks.length > 0 ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            ${detailBlocks.join('')}
+                        </div>
+                    ` : ''}
+
+                    <!-- Navigation bas de page : Précédent / Liste / Suivant -->
+                    <nav class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        ${prevProject ? `
+                            <a href="#projet/${encodeURIComponent(prevProject.id)}" class="flex-1 inline-flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition group">
+                                <i class="fa-solid fa-arrow-left text-slate-400 group-hover:text-blue-700"></i>
+                                <div class="min-w-0 text-left">
+                                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projet précédent</span>
+                                    <span class="block text-sm font-bold text-slate-800 group-hover:text-blue-700 truncate">${escapeHtml(prevProject.titre)}</span>
+                                </div>
+                            </a>
+                        ` : '<div class="hidden sm:block sm:flex-1"></div>'}
+
+                        <a href="#realisations" onclick="navigateToHomeSection('realisations'); return false;" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+                            <i class="fa-solid fa-grip"></i>
+                            Liste complète
+                        </a>
+
+                        ${nextProject ? `
+                            <a href="#projet/${encodeURIComponent(nextProject.id)}" class="flex-1 inline-flex items-center justify-end gap-3 px-4 py-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition group">
+                                <div class="min-w-0 text-right">
+                                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projet suivant</span>
+                                    <span class="block text-sm font-bold text-slate-800 group-hover:text-blue-700 truncate">${escapeHtml(nextProject.titre)}</span>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-blue-700"></i>
+                            </a>
+                        ` : '<div class="hidden sm:block sm:flex-1"></div>'}
+                    </nav>
+                </div>
+            `;
+        }
+
+        // -----------------------------------------------------------
+        // 9. COPIE DU LIEN DU PROJET (COMPATIBLE IFRAME / GITHUB PAGES)
+        // -----------------------------------------------------------
+        function copyCurrentProjectLink() {
+            const url = window.location.href;
+            const btn = document.getElementById('copy-link-btn');
+
+            const markCopied = () => {
+                if (!btn) return;
+                const original = btn.innerHTML;
+                btn.innerHTML = `<i class="fa-solid fa-check text-teal-600 text-xs"></i><span class="text-teal-700">Lien copié !</span>`;
+                btn.classList.add('border-teal-300', 'bg-teal-50');
+                setTimeout(() => {
+                    btn.innerHTML = original;
+                    btn.classList.remove('border-teal-300', 'bg-teal-50');
+                }, 2200);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(markCopied).catch(() => fallbackCopy(url, markCopied));
+            } else {
+                fallbackCopy(url, markCopied);
+            }
+        }
+
+        function fallbackCopy(text, onSuccess) {
+            const input = document.createElement('input');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            try {
+                document.execCommand('copy');
+                onSuccess();
+            } catch (e) {
+                console.error('Copie impossible :', e);
+            }
+            document.body.removeChild(input);
+        }
+
+        // -----------------------------------------------------------
+        // 10. ROUTAGE PAR HASH (#projet/<id>) & NAVIGATION
+        // -----------------------------------------------------------
+        function renderCurrentRoute() {
+            const hash = window.location.hash || '';
+            const homeView = document.getElementById('home-view');
+            const projectView = document.getElementById('project-view');
+
+            if (hash.startsWith('#projet/')) {
+                const encodedId = hash.slice('#projet/'.length);
+                let decodedId = encodedId;
+                try {
+                    decodedId = decodeURIComponent(encodedId);
+                } catch (e) {
+                    decodedId = encodedId;
+                }
+
+                homeView.classList.add('hidden');
+                projectView.classList.remove('hidden');
+                renderProjectPage(decodedId);
+                window.scrollTo(0, 0);
+            } else {
+                projectView.classList.add('hidden');
+                homeView.classList.remove('hidden');
+                document.title = 'Aubin Hoareau — Portfolio BTS BioQualité';
+                renderCategoryFilters();
+                renderCardsSection();
+                renderTimelineSection();
+            }
+        }
+
+        function navigateToHomeSection(sectionId) {
+            const isProjectView = (window.location.hash || '').startsWith('#projet/');
+            if (isProjectView) {
+                history.pushState(null, '', sectionId === 'accueil' ? '#' : `#${sectionId}`);
+                renderCurrentRoute();
+            }
+            requestAnimationFrame(() => {
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        }
+
+        // Gestion du menu mobile
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.toggle('hidden');
+        });
+
+        // Écouteur de changement de hash pour la navigation navigateur (précédent/suivant)
+        window.addEventListener('hashchange', renderCurrentRoute);
+
+        // Initialisation au chargement de la page
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchProjectsFromSupabase();
+        });
+    </script>
 </body>
 </html>
